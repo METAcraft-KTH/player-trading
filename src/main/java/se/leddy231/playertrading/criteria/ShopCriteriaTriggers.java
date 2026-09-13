@@ -7,7 +7,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextKeySet;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import se.leddy231.playertrading.PlayerTrading;
-import se.leddy231.playertrading.mixin.LootContextParamSetsAccessor;
 
 import java.util.function.Consumer;
 
@@ -43,11 +42,6 @@ public class ShopCriteriaTriggers {
 		consumer.accept(builder);
 		ContextKeySet contextKeySet = builder.build();
 		Identifier id = Identifier.fromNamespaceAndPath(PlayerTrading.MODID, string);
-		ContextKeySet contextKeySet2 = LootContextParamSetsAccessor.getRegistry().put(id, contextKeySet);
-		if (contextKeySet2 != null) {
-			throw new IllegalStateException("Loot table parameter set " + id + " is already registered");
-		} else {
-			return contextKeySet;
-		}
+		return Registry.register(BuiltInRegistries.CONTEXT_KEY_SET, id, contextKeySet);
 	}
 }

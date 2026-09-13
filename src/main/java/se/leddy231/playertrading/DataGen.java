@@ -12,13 +12,14 @@ import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
-import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.*;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Map;
 import java.util.Optional;
@@ -29,16 +30,20 @@ public class DataGen implements DataGeneratorEntrypoint {
 		fabricDataGenerator.createPack().addProvider(
 				(output, registries) -> new FabricRecipeProvider(output, registries) {
 					@Override
-					protected RecipeProvider createRecipeProvider(HolderLookup.Provider provider, RecipeOutput recipeOutput) {
-						return new RecipeProvider(provider, recipeOutput) {
+					protected @NonNull RecipeProvider createRecipeProvider(
+							HolderLookup.@NonNull Provider registries,
+							@NonNull BootstrapContext<Recipe<?>> recipes,
+							@NonNull BootstrapContext<Advancement> advancements
+					) {
+						return new RecipeProvider(recipes, advancements) {
 							@Override
 							public void buildRecipes() {
 								var shopBlock = ResourceKey.create(
 										Registries.RECIPE,
 										Identifier.fromNamespaceAndPath(PlayerTrading.MODID, "shop_block")
 								);
-								Advancement.Builder builder = recipeOutput.advancement().addCriterion(
-										"has_the_recipe", RecipeUnlockedTrigger.unlocked(shopBlock)
+								Advancement.Builder builder = output.advancement().addCriterion(
+										"has_the_recipe", RecipeUnlockedTrigger.unlocked(output.lookup(Registries.RECIPE).getOrThrow(shopBlock))
 								).rewards(AdvancementRewards.Builder.recipe(shopBlock)).requirements(
 										AdvancementRequirements.Strategy.OR
 								);
@@ -48,7 +53,7 @@ public class DataGen implements DataGeneratorEntrypoint {
 												Optional.empty()
 										))
 								);
-								recipeOutput.accept(
+								output.accept(
 										shopBlock,
 										new ShapedRecipe(
 												new Recipe.CommonInfo(true),
@@ -76,8 +81,8 @@ public class DataGen implements DataGeneratorEntrypoint {
 					}
 
 					@Override
-					public String getName() {
-						return "";
+					public @NonNull String getName() {
+						return "shop-block";
 					}
 				}
 		);
